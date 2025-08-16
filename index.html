@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Global Threat of Antibiotic Resistance</title>
+    
+    <!-- Chosen Palette: Clinical Calm -->
+    <!-- Application Structure Plan: A thematic, single-page narrative structure is used to guide the user logically through the topic. It begins with the overall impact (The Crisis), explains the underlying science (How it Happens), details the most dangerous pathogens (Key Threats), and concludes with actionable solutions (The Path Forward). This storytelling approach is more intuitive and engaging for a broad audience than a dense, dashboard-style layout. Interactivity is focused on revealing information progressively through clicks and hovers, encouraging exploration without overwhelming the user. A sticky navigation bar allows for easy movement between these clear, thematic sections. -->
+    <!-- Visualization & Content Choices: 1. Global Burden (Report Info: Deaths by pathogen -> Goal: Compare impact -> Viz: Bar Chart -> Interaction: Hover for details -> Justification: Clear comparison of categories -> Library: Chart.js/Canvas). 2. Mechanisms (Report Info: 4 biochemical strategies -> Goal: Explain a process -> Viz: Interactive Canvas Diagram -> Interaction: Click buttons to trigger animation/text -> Justification: More engaging than static images, avoids SVG -> Method: JS/Canvas). 3. Mortality Rates (Report Info: Mortality % -> Goal: Compare severity -> Viz: Horizontal Bar Chart -> Interaction: Hover for details -> Justification: Best for comparing percentages -> Library: Chart.js/Canvas). 4. Key Stats (Report Info: Core death/cost numbers -> Goal: Create impact -> Viz: Large text call-outs -> Interaction: Animate on scroll -> Justification: Highlights critical data points -> Method: JS/IntersectionObserver). -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #334155; }
+        .chart-container { position: relative; width: 100%; max-width: 600px; margin-left: auto; margin-right: auto; height: 300px; max-height: 400px; }
+        @media (min-width: 768px) { .chart-container { height: 350px; } }
+        .stat-card { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .stat-card:hover { transform: translateY(-5px); box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1); }
+        .nav-link { transition: color 0.2s ease; }
+        .nav-link:hover { color: #2563eb; }
+        .mechanism-btn.active { background-color: #3b82f6; color: white; }
+    </style>
+</head>
+<body class="bg-slate-50">
+
+    <!-- Header & Navigation -->
+    <header class="sticky top-0 z-50 bg-white/80 backdrop-blur-lg shadow-sm">
+        <nav class="container mx-auto px-6 py-3 flex justify-between items-center">
+            <h1 class="text-lg font-bold text-blue-800">AMR: The Silent Pandemic</h1>
+            <div class="hidden md:flex space-x-8">
+                <a href="#crisis" class="nav-link text-slate-600 font-medium">The Crisis</a>
+                <a href="#mechanisms" class="nav-link text-slate-600 font-medium">How it Happens</a>
+                <a href="#threats" class="nav-link text-slate-600 font-medium">Key Threats</a>
+                <a href="#solution" class="nav-link text-slate-600 font-medium">The Solution</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mx-auto px-6 py-8 md:py-16">
+
+        <!-- Hero Section -->
+        <section class="text-center mb-16 md:mb-24">
+            <h2 class="text-4xl md:text-5xl font-extrabold text-blue-900 leading-tight">A Review of Bacterial Antibiotic Resistance</h2>
+            <p class="text-lg text-slate-600 mt-4 max-w-3xl mx-auto">By Luqman Bin Fahad, PharmD; Vaageswari College of Pharmacy, Karimnagar.</p>
+            <p class="mt-6 max-w-3xl mx-auto text-slate-500">An interactive summary exploring the mechanisms, global impact, and future outlook of one of the 21st century's most critical public health challenges.</p>
+        </section>
+
+        <!-- Section 1: The Global Crisis -->
+        <section id="crisis" class="mb-16 md:mb-24">
+            <div class="text-center mb-12">
+                <h3 class="text-3xl font-bold text-blue-900">The Global Crisis in Numbers</h3>
+                <p class="mt-3 max-w-2xl mx-auto text-slate-500">The impact of Antimicrobial Resistance (AMR) is not a future threat; it's a present reality with staggering human and economic costs. These figures from 2019 highlight the scale of the challenge we face worldwide.</p>
+            </div>
+            <div class="grid md:grid-cols-2 gap-8 mb-12">
+                <div class="stat-card bg-white p-8 rounded-xl shadow-md border border-slate-200 text-center">
+                    <p class="text-5xl font-extrabold text-red-600" data-target="1270000">0</p>
+                    <p class="text-lg font-medium text-slate-700 mt-2">Direct Deaths in 2019</p>
+                    <p class="text-sm text-slate-500 mt-1">Lives lost as a direct result of resistant infections.</p>
+                </div>
+                <div class="stat-card bg-white p-8 rounded-xl shadow-md border border-slate-200 text-center">
+                    <p class="text-5xl font-extrabold text-amber-600" data-target="4950000">0</p>
+                    <p class="text-lg font-medium text-slate-700 mt-2">Associated Deaths in 2019</p>
+                    <p class="text-sm text-slate-500 mt-1">Deaths where a resistant infection was a contributing factor.</p>
+                </div>
+            </div>
+             <div class="bg-white p-6 md:p-8 rounded-xl shadow-md border border-slate-200">
+                <h4 class="text-xl font-bold text-center text-blue-900 mb-4">Deaths Attributable to Top Resistant Pathogens (2019)</h4>
+                <div class="chart-container h-80 md:h-96">
+                    <canvas id="deathsChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: How Resistance Happens -->
+        <section id="mechanisms" class="mb-16 md:mb-24">
+            <div class="text-center mb-12">
+                <h3 class="text-3xl font-bold text-blue-900">How Resistance Happens</h3>
+                <p class="mt-3 max-w-2xl mx-auto text-slate-500">Bacteria are masters of survival. They develop resistance through genetic evolution and by deploying sophisticated biochemical defenses. Explore the primary strategies bacteria use to evade even our most powerful antibiotics.</p>
+            </div>
+            <div class="bg-white p-6 md:p-8 rounded-xl shadow-md border border-slate-200">
+                <div class="flex justify-center flex-wrap gap-2 md:gap-4 mb-6">
+                    <button class="mechanism-btn active px-4 py-2 text-sm font-semibold bg-blue-100 text-blue-800 rounded-full transition" data-mechanism="permeability">1. Reduced Permeability</button>
+                    <button class="mechanism-btn px-4 py-2 text-sm font-semibold bg-slate-100 text-slate-800 rounded-full transition" data-mechanism="efflux">2. Active Efflux</button>
+                    <button class="mechanism-btn px-4 py-2 text-sm font-semibold bg-slate-100 text-slate-800 rounded-full transition" data-mechanism="inactivation">3. Enzymatic Inactivation</button>
+                    <button class="mechanism-btn px-4 py-2 text-sm font-semibold bg-slate-100 text-slate-800 rounded-full transition" data-mechanism="modification">4. Target Modification</button>
+                </div>
+                <div class="w-full h-64 md:h-80 bg-slate-100 rounded-lg flex items-center justify-center">
+                    <canvas id="mechanismCanvas" width="500" height="300"></canvas>
+                </div>
+                <div id="mechanism-info" class="mt-4 text-center">
+                    <h4 class="font-bold text-lg text-blue-800">Reduced Permeability</h4>
+                    <p class="text-slate-600 max-w-xl mx-auto">Bacteria fortify their cell walls, modifying or reducing porin channels to block antibiotics from entering in the first place.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: The Key Threats -->
+        <section id="threats" class="mb-16 md:mb-24">
+            <div class="text-center mb-12">
+                <h3 class="text-3xl font-bold text-blue-900">Key Threats: Priority Pathogens</h3>
+                <p class="mt-3 max-w-2xl mx-auto text-slate-500">While many bacteria can become resistant, a few "priority pathogens" pose the most significant and urgent threats to global health due to their high mortality rates and limited treatment options.</p>
+            </div>
+            <div class="bg-white p-6 md:p-8 rounded-xl shadow-md border border-slate-200">
+                <h4 class="text-xl font-bold text-center text-blue-900 mb-4">Mortality Rates of Key Resistant Infections</h4>
+                <div class="chart-container h-72 md:h-80">
+                    <canvas id="mortalityChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: The Path Forward -->
+        <section id="solution" class="mb-16 md:mb-24">
+            <div class="text-center mb-12">
+                <h3 class="text-3xl font-bold text-blue-900">The Path Forward: A Unified Strategy</h3>
+                <p class="mt-3 max-w-2xl mx-auto text-slate-500">Combating AMR requires a coordinated, multi-pronged "One Health" approach that recognizes the interconnectedness of human, animal, and environmental health. The following pillars are essential for a global response.</p>
+            </div>
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="stat-card bg-white p-6 rounded-xl shadow-md border border-slate-200 text-center">
+                    <h4 class="font-bold text-lg text-blue-800">Enhanced Surveillance</h4>
+                    <p class="text-sm text-slate-500 mt-2">Tracking resistance patterns globally to inform treatments and detect new threats early.</p>
+                </div>
+                <div class="stat-card bg-white p-6 rounded-xl shadow-md border border-slate-200 text-center">
+                    <h4 class="font-bold text-lg text-blue-800">Antibiotic Stewardship</h4>
+                    <p class="text-sm text-slate-500 mt-2">Promoting the judicious use of antibiotics in all sectors to reduce selective pressure.</p>
+                </div>
+                <div class="stat-card bg-white p-6 rounded-xl shadow-md border border-slate-200 text-center">
+                    <h4 class="font-bold text-lg text-blue-800">Infection Control (IPC)</h4>
+                    <p class="text-sm text-slate-500 mt-2">Implementing rigorous hygiene and control measures to stop the spread of resistant organisms.</p>
+                </div>
+                <div class="stat-card bg-white p-6 rounded-xl shadow-md border border-slate-200 text-center">
+                    <h4 class="font-bold text-lg text-blue-800">Novel Therapies</h4>
+                    <p class="text-sm text-slate-500 mt-2">Investing in R&D for new antibiotics, phage therapy, and other alternative treatments.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-blue-900 text-blue-200">
+        <div class="container mx-auto px-6 py-8 grid md:grid-cols-2 gap-8">
+            <div>
+                <h4 class="font-bold text-white">Contact Information</h4>
+                <p class="mt-2 text-sm">Luqman Bin Fahad, PharmD</p>
+                <p class="text-sm">Vaageswari College of Pharmacy, Karimnagar, Telangana</p>
+                <p class="text-sm">luqmannord@gmail.com</p>
+            </div>
+            <div>
+                <h4 class="font-bold text-white">References</h4>
+                <ol class="list-decimal list-inside text-xs space-y-1 mt-2">
+                    <li>Antimicrobial Resistance Collaborators. (2022). Global burden of bacterial antimicrobial resistance in 2019... *The Lancet*.</li>
+                    <li>World Health Organization. (2022). *Global Antimicrobial Resistance and Use Surveillance System (GLASS) Report*.</li>
+                    <li>Aslam, B., et al. (2018). Mechanisms of Antibiotic Resistance. *Infectious Diseases and Therapy*.</li>
+                    <li>Centers for Disease Control and Prevention. (2019). *Antibiotic Resistance Threats in the United States, 2019*.</li>
+                </ol>
+            </div>
+        </div>
+    </footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    
+    const formatNumber = (num) => new Intl.NumberFormat('en-US').format(num);
+
+    const animateStatCounters = () => {
+        const counters = document.querySelectorAll('[data-target]');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const counter = entry.target;
+                    const target = +counter.getAttribute('data-target');
+                    let current = 0;
+                    const increment = target / 200;
+
+                    const updateCounter = () => {
+                        if (current < target) {
+                            current += increment;
+                            counter.innerText = formatNumber(Math.ceil(current));
+                            requestAnimationFrame(updateCounter);
+                        } else {
+                            counter.innerText = formatNumber(target);
+                        }
+                    };
+                    updateCounter();
+                    observer.unobserve(counter);
+                }
+            });
+        }, { threshold: 0.5 });
+
+        counters.forEach(counter => observer.observe(counter));
+    };
+
+    const initDeathsChart = () => {
+        const ctx = document.getElementById('deathsChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['E. coli', 'S. aureus', 'K. pneumoniae', 'A. baumannii'],
+                datasets: [{
+                    label: 'Attributable Deaths (2019)',
+                    data: [180000, 125000, 90000, 85000],
+                    backgroundColor: 'rgba(59, 130, 246, 0.7)',
+                    borderColor: 'rgba(59, 130, 246, 1)',
+                    borderWidth: 1,
+                    borderRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { callback: value => value / 1000 + 'k' }
+                    }
+                }
+            }
+        });
+    };
+
+    const initMortalityChart = () => {
+        const ctx = document.getElementById('mortalityChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['CRE (40-50%)', 'MRSA Bacteremia (~20%)', 'VRE (17%)'],
+                datasets: [{
+                    label: 'Mortality Rate (%)',
+                    data: [45, 20, 17],
+                    backgroundColor: ['rgba(239, 68, 68, 0.7)', 'rgba(249, 115, 22, 0.7)', 'rgba(59, 130, 246, 0.7)'],
+                    borderColor: ['rgba(239, 68, 68, 1)', 'rgba(249, 115, 22, 1)', 'rgba(59, 130, 246, 1)'],
+                    borderWidth: 1,
+                    borderRadius: 5
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        ticks: { callback: value => value + '%' }
+                    }
+                }
+            }
+        });
+    };
+
+    const initMechanismCanvas = () => {
+        const canvas = document.getElementById('mechanismCanvas');
+        const ctx = canvas.getContext('2d');
+        let animationFrameId;
+
+        const mechanisms = {
+            permeability: { title: 'Reduced Permeability', text: 'Bacteria fortify their cell walls, modifying or reducing porin channels to block antibiotics from entering in the first place.' },
+            efflux: { title: 'Active Efflux', text: 'Bacteria use efflux pumps, which act like tiny motors, to actively expel antibiotics that manage to get inside the cell.' },
+            inactivation: { title: 'Enzymatic Inactivation', text: 'Bacteria produce enzymes, such as β-lactamases, that chemically degrade or destroy the antibiotic molecule, rendering it harmless.' },
+            modification: { title: 'Target Modification', text: 'Bacteria alter the structure of the antibiotic\'s target site (like ribosomes or DNA gyrase), so the drug can no longer bind and do its job.' }
+        };
+
+        let antibiotic = { x: 20, y: 150, dx: 2, targetX: 180, state: 'moving' };
+        let currentMechanism = 'permeability';
+
+        function drawBacteria() {
+            ctx.beginPath();
+            ctx.ellipse(250, 150, 80, 120, 0, 0, Math.PI * 2);
+            ctx.fillStyle = '#bae6fd';
+            ctx.strokeStyle = '#0369a1';
+            ctx.lineWidth = 4;
+            ctx.fill();
+            ctx.stroke();
+        }
+
+        function drawAntibiotic(x, y) {
+            ctx.beginPath();
+            ctx.arc(x, y, 15, 0, Math.PI * 2);
+            ctx.fillStyle = '#f87171';
+            ctx.strokeStyle = '#b91c1c';
+            ctx.lineWidth = 3;
+            ctx.fill();
+            ctx.stroke();
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawBacteria();
+
+            if (currentMechanism === 'permeability') {
+                if (antibiotic.x < antibiotic.targetX) antibiotic.x += antibiotic.dx;
+                else {
+                    ctx.beginPath();
+                    ctx.moveTo(antibiotic.targetX + 20, 130);
+                    ctx.lineTo(antibiotic.targetX + 20, 170);
+                    ctx.strokeStyle = '#ef4444';
+                    ctx.lineWidth = 6;
+                    ctx.stroke();
+                }
+            } else if (currentMechanism === 'efflux') {
+                if (antibiotic.state === 'moving' && antibiotic.x < 250) antibiotic.x += antibiotic.dx;
+                else if (antibiotic.state === 'moving') antibiotic.state = 'expelling';
+                if (antibiotic.state === 'expelling' && antibiotic.x > 20) antibiotic.x -= antibiotic.dx * 1.5;
+            } else if (currentMechanism === 'inactivation') {
+                if (antibiotic.x < 250) antibiotic.x += antibiotic.dx;
+                else {
+                    ctx.font = "bold 30px sans-serif";
+                    ctx.fillStyle = '#34d399';
+                    ctx.fillText('X', antibiotic.x - 10, antibiotic.y + 10);
+                }
+            } else if (currentMechanism === 'modification') {
+                 if (antibiotic.x < 230) antibiotic.x += antibiotic.dx;
+                 else {
+                    ctx.beginPath();
+                    ctx.arc(280, 150, 20, 0, Math.PI*2);
+                    ctx.fillStyle = '#c084fc';
+                    ctx.fill();
+                 }
+            }
+            
+            drawAntibiotic(antibiotic.x, antibiotic.y);
+            animationFrameId = requestAnimationFrame(animate);
+        }
+
+        function setMechanism(mechanism) {
+            cancelAnimationFrame(animationFrameId);
+            currentMechanism = mechanism;
+            antibiotic = { x: 20, y: 150, dx: 2, targetX: 180, state: 'moving' };
+            
+            const info = document.getElementById('mechanism-info');
+            info.querySelector('h4').textContent = mechanisms[mechanism].title;
+            info.querySelector('p').textContent = mechanisms[mechanism].text;
+
+            document.querySelectorAll('.mechanism-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if(btn.dataset.mechanism === mechanism) {
+                    btn.classList.add('active');
+                }
+            });
+            animate();
+        }
+
+        document.querySelectorAll('.mechanism-btn').forEach(btn => {
+            btn.addEventListener('click', () => setMechanism(btn.dataset.mechanism));
+        });
+        
+        setMechanism('permeability');
+    };
+
+    animateStatCounters();
+    initDeathsChart();
+    initMortalityChart();
+    initMechanismCanvas();
+});
+</script>
+</body>
+</html>
